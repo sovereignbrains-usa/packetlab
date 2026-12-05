@@ -360,11 +360,22 @@ fi   # ↑ сертификат
 
 # ------------------------------------------------------------- тюнинг ----
 step "тюнинг ядра"
+# PL_TUNE=0 — ядро не трогать (сервер не только под VPN, сетевые настройки
+# свои). Прошлый 99-packetlab.conf тогда тоже не оставляем: «не трогать» —
+# это и не держать наши настройки от прошлых установок.
+if [ "${PL_TUNE:-1}" = 0 ]; then
+  if [ -f /etc/sysctl.d/99-packetlab.conf ]; then
+    rm -f /etc/sysctl.d/99-packetlab.conf
+    say "наш 99-packetlab.conf убран; значения ядра вернутся после перезагрузки"
+  fi
+  ok "ядро не трогаю (PL_TUNE=0)"
+else
 curl -fsSL "$REPO_RAW/lib/sysctl.conf" -o /etc/sysctl.d/99-packetlab.conf \
   || die "не смог скачать lib/sysctl.conf"
 sysctl -p /etc/sysctl.d/99-packetlab.conf >/dev/null 2>&1
 [ "$(sysctl -n net.ipv4.tcp_congestion_control)" = bbr ] \
   && ok "bbr + fq, буферы 32 МБ, очереди и таймауты" || warn "bbr не активировался, проверь модуль ядра"
+fi   # ↑ PL_TUNE
 
 # -------------------------------------------------------------- firewall -
 step "firewall"
@@ -374,6 +385,21 @@ step "firewall"
 ssh_ports=$( { ss -Hltnp 2>/dev/null | awk '/"sshd"/ {n=split($4,a,":"); print a[n]}'
                sshd -T 2>/dev/null | awk '$1=="port" {print $2}'; } | grep -E '^[0-9]+$' | sort -un)
 [ -n "$ssh_ports" ] || ssh_ports=22
+# PL_UFW=keep — firewall сервера не сбрасываем и не включаем: только
+# добавляем правила для SSH и 443/tcp. Выключенный ufw так и остаётся
+# выключенным, свои правила владельца целы.
+if [ "${PL_UFW:-reset}" = keep ]; then
+  ufw allow OpenSSH >/dev/null 2>&1
+  for p in $ssh_ports; do
+    [ "$p" = 22 ] || ufw allow "$p/tcp" comment 'packetlab:ssh' >/dev/null 2>&1
+  done
+  ufw allow 443/tcp comment 'packetlab:haproxy' >/dev/null 2>&1
+  if ufw status 2>/dev/null | grep -q '^Status: active'; then
+    ok "firewall не сбрасываю (PL_UFW=keep): добавлены SSH и 443/tcp"
+  else
+    ok "firewall выключен и остаётся выключенным (PL_UFW=keep)"
+  fi
+else
 ufw --force disable >/dev/null 2>&1
 ufw --force reset >/dev/null 2>&1
 ufw default deny incoming >/dev/null
@@ -385,6 +411,7 @@ done
 ufw allow 443/tcp comment 'packetlab:haproxy' >/dev/null
 ufw --force enable >/dev/null
 ok "открыты: SSH ($(printf '%s' "$ssh_ports" | tr '\n' ' ' | sed 's/ $//')), 443/tcp. Порты протоколов откроются при их установке"
+fi   # ↑ PL_UFW
 
 # --------------------------------------------------------------- haproxy -
 step "haproxy" "SNI-мультиплексор на 443/tcp"

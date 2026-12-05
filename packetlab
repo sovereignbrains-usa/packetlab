@@ -743,6 +743,20 @@ if not out:
     print("установленных протоколов с форматом sing-box нет", file=sys.stderr); sys.exit(1)
 json.dump({"outbounds": out}, sys.stdout, ensure_ascii=False, indent=2); print()
 ' ;;
+  # packetlab state [модуль] — для машины (клиент Sovereign, «Свой сервер»): по строке
+  # на модуль «id<TAB>состояние<TAB>можно<TAB>порт/протокол<TAB>имя». Состояние — как в
+  # меню: off, up, down, blocked, broken. «можно» — 1, если этот сервер его поднимет
+  # (нужен ли домен, mod_can_install). Неизвестный модуль — код 1.
+  state)     found=0
+             for f in "${MODULES[@]}"; do
+               [ -z "${2:-}" ] || [ "$f" = "$PL_ROOT/modules/$2.sh" ] || continue
+               found=1; can=1
+               { [ -z "$PL_DOMAIN" ] && [ "$(mod_meta "$f" MOD_NEEDS_DOMAIN)" != no ]; } && can=0
+               pl_can_install "$f" || can=0
+               printf '%s\t%s\t%s\t%s/%s\t%s\n' "$(mod_meta "$f" MOD_ID)" "$(mod_call "$f" mod_status)" "$can" \
+                 "$(mod_meta "$f" MOD_PORT)" "$(mod_meta "$f" MOD_PROTO)" "$(mod_meta "$f" MOD_NAME)"
+             done
+             [ "$found" = 1 ] || { ui_err "нет модуля ${2:-}"; exit 1; } ;;
   reconfig)  [ -n "${2:-}" ] || { ui_err "packetlab reconfig <модуль> [параметр=значение …]"; exit 1; }   # применить настройки к стоящему модулю без смены паролей
              f="$PL_ROOT/modules/$2.sh"; [ -f "$f" ] || { ui_err "нет модуля $2"; exit 1; }
              ( . "$f"; declare -F mod_reconfig >/dev/null || { ui_err "у модуля $2 нет reconfig"; exit 1; }; mod_reconfig "${@:3}" ) ;;

@@ -30,16 +30,20 @@ PL_NO_DOMAIN=1 bash <(wget -qO- https://raw.githubusercontent.com/sovereignbrain
 
 - `PL_REF=<коммит|тег|ветка>` — взять все файлы с этой версии (по умолчанию `main`); записывается в `meta.json` как `ref`.
 - `PL_YES=1` — не задавать вопросов, на которые можно ответить «да» (не-Debian): для установки без терминала.
+- `PL_UPGRADE=0|1` — обновлять ли систему (`apt-get upgrade`); по умолчанию 1 на новом сервере и 0 на повторном запуске.
+- `PL_UFW=keep` — не сбрасывать и не включать ufw: только добавить правила SSH и 443/tcp (выключенный ufw остаётся выключенным).
+- `PL_TUNE=0` — не трогать ядро: без BBR и буферов, прежний `99-packetlab.conf` убирается.
 - Порты, на которых слушает `sshd` (и `Port` из его конфига), открываются в ufw до сброса — вход не теряется и на нестандартном порту.
 
-⚠️ Установщик выполняет `ufw --force reset` — запускать только на чистом
-сервере, иначе снесёт существующие правила firewall.
+⚠️ Без `PL_UFW=keep` установщик выполняет `ufw --force reset` — на сервере
+со своими правилами firewall они будут стёрты.
 
 ## Управление
 
 ```bash
 packetlab            # меню
 packetlab outbounds  # для машины: один JSON {"outbounds":[...]} всех стоящих протоколов (формат sing-box)
+packetlab state      # для машины: id, состояние (off/up/down/blocked/broken), можно ли поставить, порт, имя — по строке на модуль
 packetlab status     # диагностика: конфиг / порт / firewall
 packetlab sub        # ссылка-подписка
 packetlab qr         # QR подписки (Karing, Hiddify); packetlab qr singbox — импорт в приложение sing-box
