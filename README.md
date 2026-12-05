@@ -5,7 +5,7 @@
 ## Установка
 
 ```bash
-wget -qO- https://raw.githubusercontent.com/sovereignbrains/packetlab/main/install.sh | bash
+wget -qO- https://raw.githubusercontent.com/sovereignbrains-usa/packetlab/main/install.sh | bash
 ```
 
 На чистом Debian 13 есть `wget`, а `curl` нет — установщик поставит его сам.
@@ -23,9 +23,9 @@ Debian 13, x86_64, root. Установщик спрашивает домен �
 
 ```bash
 PL_DOMAIN=example.com PL_CF_TOKEN=... PL_CF_ZONE=... \
-  bash <(wget -qO- https://raw.githubusercontent.com/sovereignbrains/packetlab/main/install.sh)
+  bash <(wget -qO- https://raw.githubusercontent.com/sovereignbrains-usa/packetlab/main/install.sh)
 
-PL_NO_DOMAIN=1 bash <(wget -qO- https://raw.githubusercontent.com/sovereignbrains/packetlab/main/install.sh)
+PL_NO_DOMAIN=1 bash <(wget -qO- https://raw.githubusercontent.com/sovereignbrains-usa/packetlab/main/install.sh)
 ```
 
 - `PL_REF=<коммит|тег|ветка>` — взять все файлы с этой версии (по умолчанию `main`); записывается в `meta.json` как `ref`.
@@ -131,7 +131,7 @@ packetlab он уже стоит как `plr` и доступен из меню 
 
 ```bash
 # на сервере без packetlab
-curl -fsSL https://raw.githubusercontent.com/sovereignbrains/packetlab/main/relay/plr.sh \
+curl -fsSL https://raw.githubusercontent.com/sovereignbrains-usa/packetlab/main/relay/plr.sh \
   -o /usr/local/bin/plr && chmod +x /usr/local/bin/plr
 
 plr exit             # на выходе: поднять relay-in и напечатать токен plr1.…

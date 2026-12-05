@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # plr — цепочка «вход → выход» (中转 → 落地) на sing-box. Один файл, обе роли, packetlab не нужен.
 #
-#   curl -fsSL https://raw.githubusercontent.com/sovereignbrains/packetlab/main/relay/plr.sh \
+#   curl -fsSL https://raw.githubusercontent.com/sovereignbrains-usa/packetlab/main/relay/plr.sh \
 #     -o /usr/local/bin/plr && chmod +x /usr/local/bin/plr
 #
 # Выходной сервер (его IP видят сайты):

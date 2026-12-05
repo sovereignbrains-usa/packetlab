@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # packetlab — установка с нуля.
 #
-#   wget -qO- https://raw.githubusercontent.com/sovereignbrains/packetlab/main/install.sh | bash
+#   wget -qO- https://raw.githubusercontent.com/sovereignbrains-usa/packetlab/main/install.sh | bash
 #
 # Что делает: ставит официальный sing-box (уже стоящий не трогает), haproxy как SNI-мультиплексор, тюнит ядро, поднимает сервер
 # подписок и ставит CLI `packetlab`. С доменом вдобавок выпускает wildcard-
@@ -21,7 +21,7 @@ set -uo pipefail
 # передаёт его же сюда, чтобы модули были той же версии, что и установщик.
 PL_REF="${PL_REF:-main}"
 [[ "$PL_REF" =~ ^[A-Za-z0-9._/-]+$ ]] || { printf 'PL_REF=%s — не похоже на ветку или коммит\n' "$PL_REF" >&2; exit 1; }
-REPO_RAW="https://raw.githubusercontent.com/sovereignbrains/packetlab/$PL_REF"
+REPO_RAW="https://raw.githubusercontent.com/sovereignbrains-usa/packetlab/$PL_REF"
 PL_ROOT=/opt/packetlab
 PL_ETC=/etc/packetlab
 PL_VAR=/var/lib/packetlab
