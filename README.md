@@ -64,7 +64,7 @@ AnyTLS + REALITY, ShadowTLS v3, Hysteria2, Mieru и Telegram MTProxy), кажд�
 | Вход 443/tcp | haproxy, SNI-роутинг без терминации TLS |
 | Вход UDP | sing-box напрямую |
 | Ядро | одно — официальный sing-box (SagerNet); уже стоящий установщик не заменяет и не понижает |
-| Протоколы | REALITY, AnyTLS + REALITY, ShadowTLS v3 (shadowsocks-2022 внутри; клиентское звено — два outbound через detour, подписка отдаёт оба), AnyTLS + ECH, NaiveProxy, Hysteria2 — инбаунды sing-box (Mieru — только если стоящее ядро его знает, сборка [mbox](https://github.com/enfein/mbox) ставится вручную); Telegram MTProxy ([telemt](https://github.com/telemt/telemt), FakeTLS, свой бинарник и служба) — вне подписки, ссылки `tg://` в меню; с доменом ещё WEB-прокси Telegram (`tg://webproxy`, через Caddy, случайный путь) |
+| Протоколы | REALITY, AnyTLS + REALITY, ShadowTLS v3 (shadowsocks-2022 внутри; клиентское звено — два outbound через detour, подписка отдаёт оба), AnyTLS + ECH, NaiveProxy, Hysteria2, TUIC (443/udp, нужен домен) — инбаунды sing-box (Mieru — только если стоящее ядро его знает, сборка [mbox](https://github.com/enfein/mbox) ставится вручную); Telegram MTProxy ([telemt](https://github.com/telemt/telemt), FakeTLS, свой бинарник и служба) — вне подписки, ссылки `tg://` в меню; с доменом ещё WEB-прокси Telegram (`tg://webproxy`, через Caddy, случайный путь) |
 | Маскировка | Caddy, decoy-сайт (с доменом); без домена чужой SNI уходит в REALITY |
 | Подписка | один URL, формат по User-Agent |
 
