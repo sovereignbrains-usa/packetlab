@@ -144,6 +144,21 @@ def build(fmt: str, user: str, rules_url: str = "", core: tuple = (0, 0)) -> tup
         mods = [m for m in mods if not needs_extended_client(m)]
     parts = [ask_module(m, fmt, user) for m in mods]
     parts = [p for p in parts if p]
+    # Модуль может отдать несколько JSON-объектов подряд (Hysteria2: порт и перескок).
+    _dec, _flat = json.JSONDecoder(), []
+    for p in parts:
+        i = 0
+        while i < len(p):
+            while i < len(p) and p[i].isspace():
+                i += 1
+            if i >= len(p):
+                break
+            try:
+                o, i = _dec.raw_decode(p, i)
+            except json.JSONDecodeError:
+                break
+            _flat.append(json.dumps(o))
+    parts = _flat
 
     if fmt == "singbox":
         # Один сломанный модуль не должен ронять всю подписку.
