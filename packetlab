@@ -126,10 +126,10 @@ menu_main() {
     ui_section "сервер"
     ui_row "s" "статус и диагностика"   "$(pl_health)"   ""
     ui_row "u" "пользователи"           ""               "всего: $(pl_user_count)"
-    if [ -n "$PL_DOMAIN" ]; then
+    if [ -n "$PL_SUB_HOST" ]; then
       ui_row "l" "ссылка-подписка"      "$(pl_sub_state)" ""
     else
-      ui_row "l" "ссылки и QR"          "" "подписка — только с доменом"
+      ui_row "l" "ссылки и QR"          "" "подписка — только с доменом или sub_domain"
     fi
     [ -n "$PL_DOMAIN" ] && ui_row "c" "сертификат" "$(pl_cert_state)" "$(pl_cert_days)"
     ui_row "r" "вход → выход"           "$(pl_relay_badge)" "$(plr where)"
@@ -416,7 +416,7 @@ menu_user() {
   owner=$(pl_owner)
   while true; do
     ui_screen "$u" "$([ "$u" = "$owner" ] && printf 'владелец подписки' || printf 'пользователь')"
-    if [ -n "$PL_DOMAIN" ]; then
+    if [ -n "$PL_SUB_HOST" ]; then
       url=$(pl_sub_url "$u")
       printf '\n  %s\n' "$url"
       ui_section ""
@@ -433,11 +433,11 @@ menu_user() {
 
     choice=$(ui_ask "выбор")
     case "$choice" in
-      1|2) [ -n "$PL_DOMAIN" ] || continue
+      1|2) [ -n "$PL_SUB_HOST" ] || continue
            pl_sub_qr "$([ "$choice" = 2 ] && printf singbox || printf plain)" "$u"
            ui_ask "enter" >/dev/null ;;
       3) menu_links "$u" ;;
-      4) [ -n "$PL_DOMAIN" ] || continue
+      4) [ -n "$PL_SUB_HOST" ] || continue
          if ui_confirm "сменить ссылку $u? старая сразу перестанет работать"; then
            pl_users rotate "$u" && pl_sub_reload
          fi ;;
@@ -548,7 +548,7 @@ pl_sub_qr() {  # pl_sub_qr plain|singbox [пользователь]
 
 menu_sub() {
   local url tok code choice
-  [ -z "$PL_DOMAIN" ] && { menu_links; return; }
+  [ -z "$PL_SUB_HOST" ] && { menu_links; return; }
   while true; do
     url=$(pl_sub_url)
     ui_screen "ссылка-подписка" "формат выбирается по User-Agent клиента"
@@ -707,7 +707,7 @@ case "${1:-}" in
   '')        menu_main ;;
   status)    menu_health ;;
   sub)       pl_sub_url ;;
-  qr)        if [ -n "$PL_DOMAIN" ]; then pl_sub_qr "${2:-plain}" "${3:-}"; else menu_links "${3:-}"; fi ;;
+  qr)        if [ -n "$PL_SUB_HOST" ]; then pl_sub_qr "${2:-plain}" "${3:-}"; else menu_links "${3:-}"; fi ;;
   tune)      pl_sysctl_apply && ui_ok "тюнинг ядра применён: $(pl_sysctl_state)" \
                || { ui_err "не удалось применить $PL_ROOT/lib/sysctl.conf"; exit 1; } ;;
   users-sync) pl_users_apply ;;   # после обновления packetlab: ключи всех пользователей → инбаунды

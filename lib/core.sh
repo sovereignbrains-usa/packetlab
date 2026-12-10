@@ -15,6 +15,12 @@ PL_USER=$(python3   -c "import json;print(json.load(open('$PL_META')).get('user'
 PL_HOST=${PL_DOMAIN:-$(python3 -c "import json;print(json.load(open('$PL_META')).get('ip',''))" 2>/dev/null)}
 PL_CERT="/etc/letsencrypt/live/$PL_DOMAIN/fullchain.pem"
 PL_KEY="/etc/letsencrypt/live/$PL_DOMAIN/privkey.pem"
+# Адрес подписки: домен сервера, а у сервера без домена — sub_domain из
+# meta.json, свой адрес только для подписки (без него приложению sing-box
+# нечего дать: ключи vless:// и hy2:// оно не принимает). Наружу его выставляют
+# haproxy (SNI) и Caddy (/sub/* → 9999) вне packetlab; packetlab его только
+# называет. Пусто — подписки снаружи нет.
+PL_SUB_HOST=${PL_DOMAIN:-$(python3 -c "import json;print(json.load(open('$PL_META')).get('sub_domain',''))" 2>/dev/null)}
 
 # ------------------------------------------------------------- секреты ----
 pl_hex()    { openssl rand -hex "${1:-8}" | tr -d '\n'; }
@@ -256,5 +262,5 @@ pl_inbound_users() { pl_users inbound-users "$MOD_ID" "$MOD_USERS"; }   # мод
 pl_sub_reload()  { systemctl restart packetlab-sub 2>/dev/null || true; }
 pl_sub_url() {  # pl_sub_url [имя] — без имени владельца
   local t; t=$(pl_users token "$(pl_link_user "${1:-}")" 2>/dev/null)
-  [ -n "$t" ] && printf 'https://%s/sub/%s\n' "$PL_DOMAIN" "$t"
+  [ -n "$t" ] && [ -n "$PL_SUB_HOST" ] && printf 'https://%s/sub/%s\n' "$PL_SUB_HOST" "$t"
 }
